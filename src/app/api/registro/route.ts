@@ -1,24 +1,22 @@
 import { NextResponse } from "next/server";
 import { validateRegistro } from "@/lib/registro";
+import { clientIp, createRateLimit } from "@/lib/rate-limit";
 
-// shortcut: límite de envíos en memoria por IP (5 cada 10 min); en Vercel cada instancia lleva su cuenta.
-// Pasar a un store compartido (p. ej. Upstash/Redis) si el formulario recibe abuso.
-const hits = new Map<string, number[]>();
-const WINDOW = 10 * 60_000, MAX = 5;
+// 5 envíos cada 10 min por IP (ver el límite de esta solución en rate-limit.ts)
+const allow = createRateLimit(5, 10 * 60_000);
+
+// Solo se aceptan envíos desde este mismo sitio: los navegadores siempre mandan Origin en un POST.
+function sameOrigin(req: Request) {
+  const origin = req.headers.get("origin");
+  if (!origin) return false;
+  try { return new URL(origin).host === req.headers.get("host"); } catch { return false; }
+}
 
 export async function POST(req: Request) {
-  const origin = req.headers.get("origin");
-  if (origin && new URL(origin).host !== req.headers.get("host")) {
-    return NextResponse.json({ error: "Origen no permitido." }, { status: 403 });
-  }
-
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
-  const now = Date.now();
-  const recent = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW);
-  if (recent.length >= MAX) {
+  if (!sameOrigin(req)) return NextResponse.json({ error: "Origen no permitido." }, { status: 403 });
+  if (!allow(clientIp(req.headers))) {
     return NextResponse.json({ error: "Demasiados intentos. Prueba de nuevo en unos minutos." }, { status: 429 });
   }
-  hits.set(ip, [...recent, now]);
 
   let body: unknown;
   try { body = await req.json(); } catch { return NextResponse.json({ error: "Datos no válidos." }, { status: 400 }); }
@@ -33,7 +31,9 @@ export async function POST(req: Request) {
   if (!hook) {
     return NextResponse.json({ error: "El registro en línea aún no está activo. Escríbenos a jdtoxoficial@gmail.com." }, { status: 503 });
   }
-  const res = await fetch(hook, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...r.data, fecha: new Date().toISOString() }) });
-  if (!res.ok) return NextResponse.json({ error: "No pudimos enviar tu registro. Intenta de nuevo o escríbenos a jdtoxoficial@gmail.com." }, { status: 502 });
+  // con tiempo límite: un webhook colgado no deja la función esperando
+  const res = await fetch(hook, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...r.data, fecha: new Date().toISOString() }), signal: AbortSignal.timeout(8000) })
+    .catch(() => null);
+  if (!res?.ok) return NextResponse.json({ error: "No pudimos enviar tu registro. Intenta de nuevo o escríbenos a jdtoxoficial@gmail.com." }, { status: 502 });
   return NextResponse.json({ ok: true });
 }
