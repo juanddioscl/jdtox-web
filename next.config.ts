@@ -1,6 +1,13 @@
 import type { NextConfig } from "next";
+import { networkInterfaces } from "node:os";
 
 const dev = process.env.NODE_ENV !== "production";
+
+// Desarrollo: deja abrir el sitio desde otros dispositivos de la red local (celular, tablet)
+// con la IP de este equipo. Solo IPs privadas de este PC; en producción no aplica.
+const lanIps = Object.values(networkInterfaces()).flat()
+  .filter((n) => n && n.family === "IPv4" && !n.internal && /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(n.address))
+  .map((n) => n!.address);
 
 // Cabeceras de seguridad. 'unsafe-inline' en scripts lo necesita Next para su hidratación sin nonces;
 // 'unsafe-eval' solo en desarrollo.
@@ -18,6 +25,7 @@ const csp = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  allowedDevOrigins: dev ? lanIps : [],
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
