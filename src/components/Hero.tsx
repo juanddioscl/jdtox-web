@@ -90,7 +90,7 @@ export function Hero() {
             <Magnetic><button type="button" onClick={() => scrollToId("jugos")} className="btn-ghost">Ver los jugos</button></Magnetic>
           </div>
         </div>
-        <dl className="grid grid-cols-3 gap-4 text-right sm:gap-6 lg:col-start-3 lg:row-start-1 lg:justify-self-end max-lg:text-left">
+        <dl className="grid grid-cols-[repeat(3,auto)] gap-4 text-right sm:gap-6 lg:col-start-3 lg:row-start-1 lg:justify-self-end max-lg:text-left">
           <div><dt className="text-xs uppercase tracking-wider text-muted">Seguidores</dt><dd className="font-display text-[1.7rem] font-extrabold sm:text-4xl"><Odometer value={122000} /></dd></div>
           <div><dt className="text-xs uppercase tracking-wider text-muted">Recomiendan</dt><dd className="font-display text-[1.7rem] font-extrabold sm:text-4xl"><Odometer value={96} format={(n) => `${n} %`} /></dd></div>
           <div><dt className="text-xs uppercase tracking-wider text-muted">Desde</dt><dd className="font-display text-[1.7rem] font-extrabold sm:text-4xl"><Odometer value={2017} format={String} /></dd></div>
