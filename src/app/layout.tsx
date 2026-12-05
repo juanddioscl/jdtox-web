@@ -26,6 +26,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="es" className={`${barlow.variable} ${barlowCondensed.variable}`} suppressHydrationWarning>
       <head>
+        {/* GitHub Pages no deja poner cabeceras: la política de seguridad va como meta (sin frame-ancestors, que en meta no aplica). */}
+        {process.env.NEXT_PUBLIC_STATIC_EXPORT && (
+          <>
+            <meta httpEquiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'" />
+            <meta name="referrer" content="strict-origin-when-cross-origin" />
+          </>
+        )}
       </head>
       <body>{children}</body>
     </html>

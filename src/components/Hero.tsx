@@ -2,7 +2,7 @@
 "use client";
 import { useRef } from "react";
 import { gsap, SplitText, useGSAP, prefersReducedMotion } from "@/lib/gsap";
-import { ingImg, type IngredientId } from "@/lib/data";
+import { BASE, ingImg, type IngredientId } from "@/lib/data";
 import { Magnetic } from "./Magnetic";
 import { Odometer } from "./Odometer";
 import { scrollToId } from "./SmoothScroll";
@@ -80,7 +80,7 @@ export function Hero() {
       {/* Debajo del titular, sin taparlo: texto | botellas | cifras (en móvil, las botellas primero) */}
       <div className="hero-foot relative z-30 mx-auto mt-6 grid w-full max-w-7xl flex-1 items-end gap-8 px-6 lg:grid-cols-[1fr_auto_1fr]">
         <div className="hero-trio-wrap pointer-events-none flex justify-center self-stretch [perspective:1200px] max-lg:order-first lg:col-start-2 lg:row-start-1">
-          <img src="/img/trio.webp" alt="Los tres jugos JDTOX: Blanco, Verde y Rojo" width={1702} height={1653} fetchPriority="high"
+          <img src={`${BASE}/img/trio.webp`} alt="Los tres jugos JDTOX: Blanco, Verde y Rojo" width={1702} height={1653} fetchPriority="high"
             className="hero-trio mt-auto h-[min(50vh,560px)] w-auto drop-shadow-[0_50px_60px_rgba(0,0,0,.55)] max-lg:h-[min(34vh,360px)]" />
         </div>
         <div className="flex max-w-sm flex-col gap-5 lg:col-start-1 lg:row-start-1 lg:max-w-[19rem]">

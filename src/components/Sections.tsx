@@ -2,7 +2,8 @@
 "use client";
 import { useRef } from "react";
 import { gsap, SplitText, useGSAP } from "@/lib/gsap";
-import { FAQ, JUICES } from "@/lib/data";
+import Link from "next/link";
+import { BASE, FAQ, JUICES } from "@/lib/data";
 import { useCart } from "./Cart";
 import { Magnetic } from "./Magnetic";
 import { scrollToId } from "./SmoothScroll";
@@ -13,7 +14,7 @@ export function Header() {
   return (
     <header className="fixed inset-x-0 top-3 z-50 px-3">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 rounded-full border border-white/15 bg-[#120c16]/55 py-2 pl-5 pr-2 backdrop-blur-xl">
-        <a href="#contenido" aria-label="JDTOX, inicio" className="shrink-0"><img src="/img/logo.png" alt="JDTOX" width={110} height={49} className="h-9 w-auto" /></a>
+        <a href="#contenido" aria-label="JDTOX, inicio" className="shrink-0"><img src={`${BASE}/img/logo.png`} alt="JDTOX" width={110} height={49} className="h-9 w-auto" /></a>
         <nav aria-label="Principal" className="hidden items-center gap-8 font-display text-lg font-semibold md:flex">
           <a href="#jugos" className="nav-link">Jugos</a>
           <a href="#planes" className="nav-link">Mentorías</a>
@@ -84,13 +85,13 @@ export function Footer() {
     <footer className="border-t border-white/15 bg-ink/70 backdrop-blur">
       <div className="mx-auto grid max-w-6xl gap-8 px-6 py-14 md:grid-cols-[1fr_auto]">
         <div className="flex flex-col gap-3">
-          <img src="/img/logo.png" alt="JDTOX" width={150} height={67} className="h-14 w-auto self-start" />
+          <img src={`${BASE}/img/logo.png`} alt="JDTOX" width={150} height={67} className="h-14 w-auto self-start" />
           <p className="max-w-[52ch] text-sm leading-relaxed text-muted">Contenido educativo sobre hábitos, alimentación y ejercicio. No sustituye el consejo, diagnóstico ni tratamiento médico. Las personas de las ilustraciones no son clientes reales.</p>
           <p className="text-sm text-muted">Miami · desde 2017 · <a href="mailto:jdtoxoficial@gmail.com" className="underline">jdtoxoficial@gmail.com</a></p>
         </div>
         <nav aria-label="Legal" className="flex flex-col gap-2 text-sm md:items-end">
-          <a href="/privacidad" className="nav-link">Política de privacidad</a>
-          <a href="/terminos" className="nav-link">Términos y condiciones</a>
+          <Link href="/privacidad" className="nav-link">Política de privacidad</Link>
+          <Link href="/terminos" className="nav-link">Términos y condiciones</Link>
           <span className="text-muted">© 2026 JDTOX</span>
         </nav>
       </div>

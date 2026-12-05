@@ -24,10 +24,21 @@ const csp = [
   "object-src 'none'",
 ].join("; ");
 
+// Versión estática para GitHub Pages: PAGES_BASE_PATH=/jdtox-web next build -> carpeta out/.
+// Sin servidor: no hay API (el workflow quita src/app/api) ni cabeceras propias.
+const pagesBase = process.env.PAGES_BASE_PATH;
+
 const nextConfig: NextConfig = {
   allowedDevOrigins: dev ? lanIps : [],
-  cacheComponents: true,
-  partialPrefetching: true,
+  ...(pagesBase
+    ? {
+        output: "export",
+        basePath: pagesBase,
+        trailingSlash: true,
+        images: { unoptimized: true },
+        env: { NEXT_PUBLIC_BASE_PATH: pagesBase, NEXT_PUBLIC_STATIC_EXPORT: "1" },
+      }
+    : { cacheComponents: true, partialPrefetching: true }),
   turbopack: {
     rules: {
       "*.css": {
@@ -36,7 +47,7 @@ const nextConfig: NextConfig = {
       },
     },
   },
-  async headers() {
+  ...(!pagesBase && { async headers() {
     return [{
       source: "/(.*)",
       headers: [
@@ -48,7 +59,7 @@ const nextConfig: NextConfig = {
         { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
       ],
     }];
-  },
+  } }),
 };
 
 export default nextConfig;

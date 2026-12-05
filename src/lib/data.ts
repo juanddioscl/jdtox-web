@@ -15,7 +15,10 @@ export type Ingredient = {
 };
 
 /** Foto sin fondo de cada ingrediente (recortes de las fotos de JDTOX y fotos de estudio generadas). */
-export const ingImg = (id: IngredientId) => `/img/ing/${id}.webp`;
+/** Prefijo de la ruta del sitio ("/jdtox-web" en GitHub Pages; vacío en el resto). */
+export const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
+export const ingImg = (id: IngredientId) => `${BASE}/img/ing/${id}.webp`;
 
 export type Juice = {
   id: "verde" | "rojo" | "blanco";
@@ -43,8 +46,8 @@ export const JUICES: Juice[] = [
     light: "#C8F46E",
     deep: "#3F8A1C",
     ink: "#0E1A07",
-    bottle: "/img/botella-verde.webp",
-    comp: "/img/comp-verde.webp",
+    bottle: `${BASE}/img/botella-verde.webp`,
+    comp: `${BASE}/img/comp-verde.webp`,
     ingredients: [
       { id: "naranja", name: "Jugo de naranja", amount: "3¾ oz", benefit: "Su vitamina C ayuda a formar colágeno y a absorber el hierro de los vegetales, como el de la espinaca." },
       { id: "limon", name: "Limón", amount: "1/5 en jugo", benefit: "Acidez y más vitamina C, sin sumar azúcar." },
@@ -83,8 +86,8 @@ export const JUICES: Juice[] = [
     light: "#FF4D78",
     deep: "#7A0024",
     ink: "#FFF2F5",
-    bottle: "/img/botella-rojo.webp",
-    comp: "/img/comp-rojo.webp",
+    bottle: `${BASE}/img/botella-rojo.webp`,
+    comp: `${BASE}/img/comp-rojo.webp`,
     ingredients: [
       { id: "naranja", name: "Jugo de naranja", amount: "3¾ oz", benefit: "Base de vitamina C, que ayuda a formar colágeno." },
       { id: "remolacha", name: "Remolacha cruda", amount: "22 g", benefit: "Le da el color y aporta folato, una vitamina B que el cuerpo usa para formar células nuevas." },
@@ -120,8 +123,8 @@ export const JUICES: Juice[] = [
     light: "#FFD9A8",
     deep: "#A9663A",
     ink: "#241206",
-    bottle: "/img/botella-blanco.webp",
-    comp: "/img/comp-blanco.webp",
+    bottle: `${BASE}/img/botella-blanco.webp`,
+    comp: `${BASE}/img/comp-blanco.webp`,
     ingredients: [
       { id: "almendra", name: "Leche de almendras sin azúcar", amount: "7½ oz", benefit: "Base cremosa y ligera. Muchas marcas la fortifican con calcio y vitamina D: revisa la etiqueta." },
       { id: "banano", name: "Banano", amount: "1 pequeño", benefit: "Fuente de potasio, que participa en el funcionamiento normal de músculos y nervios." },
@@ -189,7 +192,7 @@ export const PLANS: Plan[] = [
       { week: "Semana 3", title: "Tips que se quedan", text: "Hidratación, compras y descanso: un consejo corto cada semana.", juice: "blanco" },
       { week: "Semana 4", title: "Tu registro", text: "Anotas tu progreso con la calculadora y repites lo que te gustó.", juice: "verde" },
     ],
-    image: "/img/planes/nutricional.webp",
+    image: `${BASE}/img/planes/nutricional.webp`,
     accent: "#B8F15A",
     accentInk: "#120C16",
   },
@@ -208,7 +211,7 @@ export const PLANS: Plan[] = [
       { week: "Semana 3", title: "En vivo con el grupo", text: "Videollamada grupal: resuelves dudas y ajustas lo que no te funciona.", juice: "verde" },
       { week: "Semana 4", title: "Siguiente nivel", text: "Revisas tu mes y recibes antes que nadie el contenido nuevo.", juice: "blanco" },
     ],
-    image: "/img/planes/premium.webp",
+    image: `${BASE}/img/planes/premium.webp`,
     accent: "#FF2E63",
     accentInk: "#FFF4E4",
     featured: true,
@@ -228,14 +231,14 @@ export const PLANS: Plan[] = [
       { week: "Semana 3", title: "Chat directo", text: "Preguntas cuando lo necesitas y recibes respuesta de tu mentor.", juice: "blanco" },
       { week: "Semana 4", title: "Segunda sesión", text: "Revisan juntos el mes y preparan el siguiente paso.", juice: "verde" },
     ],
-    image: "/img/planes/deluxe.webp",
+    image: `${BASE}/img/planes/deluxe.webp`,
     accent: "#F7AE2D",
     accentInk: "#120C16",
   },
 ];
 
 /** Ilustración del punto de partida para el comparador "Hoy / Con tu plan". */
-export const TODAY_IMAGE = "/img/planes/hoy.webp";
+export const TODAY_IMAGE = `${BASE}/img/planes/hoy.webp`;
 
 export const BILLING_LABEL: Record<Billing, string> = {
   mensual: "Mensual",

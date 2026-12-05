@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { BILLING_LABEL, PLANS, PRICES_ARE_EXAMPLES, type Billing } from "@/lib/data";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";
@@ -49,6 +50,8 @@ export function Register() {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     const body = { ...Object.fromEntries(f), acepto: f.get("acepto") === "on" };
+    // La versión estática (GitHub Pages) no tiene servidor que reciba el formulario.
+    if (process.env.NEXT_PUBLIC_STATIC_EXPORT) return setStatus({ kind: "error", msg: "El registro en línea aún no está activo en esta versión de prueba del sitio." });
     setStatus({ kind: "sending" });
     setErrors({});
     try {
@@ -128,7 +131,7 @@ export function Register() {
           <input name="empresa" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 opacity-0" />
           <label className="sh-in flex items-start gap-3 text-base">
             <input name="acepto" type="checkbox" className="mt-1 h-5 w-5 accent-[#B8F15A]" {...a11y("acepto")} />
-            <span>Acepto los <a href="/terminos" className="underline">términos</a> y la <a href="/privacidad" className="underline">política de privacidad</a>.</span>
+            <span>Acepto los <Link href="/terminos" className="underline">términos</Link> y la <Link href="/privacidad" className="underline">política de privacidad</Link>.</span>
           </label>
           {err("acepto")}
           <button type="submit" disabled={status.kind === "sending"} className="sh-in btn-primary self-start disabled:cursor-wait disabled:opacity-60">
