@@ -103,7 +103,7 @@ export function Plans() {
           {/* Escenario del plan: tarjeta que gira en 3D */}
           <article className="plan-stage flip" data-flipped={flipped} aria-labelledby="plan-name">
             <div className="flip-inner">
-              <div className="flip-face flex flex-col overflow-hidden rounded-[32px] border border-white/15 bg-[#120c16]/60 backdrop-blur-xl" aria-hidden={flipped}>
+              <div className="flip-face flex flex-col overflow-hidden rounded-[32px] border border-white/15 bg-[#120c16]/70 backdrop-blur-md" aria-hidden={flipped}>
                 {/* Comparador Hoy / Con tu plan */}
                 <div className="plan-media relative aspect-[16/10] w-full overflow-hidden" data-cursor="Arrastra">
                   {PLANS.map((x, i) => (

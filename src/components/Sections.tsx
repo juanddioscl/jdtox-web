@@ -13,7 +13,7 @@ export function Header() {
   const { pick, cartRef, setOpen } = useCart();
   return (
     <header className="fixed inset-x-0 top-3 z-50 px-3">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 rounded-full border border-white/15 bg-[#120c16]/55 py-2 pl-5 pr-2 backdrop-blur-xl">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 rounded-full border border-white/15 bg-[#120c16]/70 py-2 pl-5 pr-2 backdrop-blur-md">
         <a href="#contenido" aria-label="JDTOX, inicio" className="shrink-0"><img src={`${BASE}/img/logo.png`} alt="JDTOX" width={110} height={49} className="h-9 w-auto" /></a>
         <nav aria-label="Principal" className="hidden items-center gap-8 font-display text-lg font-semibold md:flex">
           <a href="#jugos" className="nav-link">Jugos</a>

@@ -5,8 +5,12 @@ import { gsap, ScrollTrigger, useGSAP, prefersReducedMotion, useReducedMotion } 
 import { JUICES } from "@/lib/data";
 import { Magnetic } from "./Magnetic";
 import { Odometer } from "./Odometer";
-import { JuiceDetail } from "./JuiceDetail";
+import dynamic from "next/dynamic";
 import { setMood } from "./LiquidBackground";
+
+// "Ver por dentro" (con la simulación de agua) se descarga aparte, al acercarse a esta sección.
+const loadDetail = () => import("./JuiceDetail").then((m) => m.JuiceDetail);
+const JuiceDetail = dynamic(loadDetail, { ssr: false });
 
 // Burbujas con valores fijos (no aleatorios) para que el HTML del servidor y del cliente coincidan.
 const BUBBLES = Array.from({ length: 12 }, (_, i) => ({
@@ -44,10 +48,14 @@ export function Juices() {
 
     // La ola: cada capa se recorta con un polígono cuyo borde superior ondula mientras sube.
     const AMP = 3.2, N = 28;
+    // Solo trabaja mientras la sección se ve, y no repinta capas quietas (llenas o vacías).
+    const settled: (number | null)[] = layers.map(() => null);
     const wave = () => {
       t += gsap.ticker.deltaRatio() * 0.035;
       layers.forEach((layer, i) => {
         const fill = i === 0 ? 1 : gsap.utils.clamp(0, 1, progress - (i - 1));
+        if ((fill === 0 || fill === 1) && settled[i] === fill) return;
+        settled[i] = fill === 0 || fill === 1 ? fill : null;
         const amp = fill > 0 && fill < 1 ? AMP : 0;
         const top = (1 - fill) * (100 + AMP * 2) - AMP;
         const pts = ["0% 100%", "100% 100%"];
@@ -60,17 +68,24 @@ export function Juices() {
         gsap.set(comps[i], { yPercent: (1 - fill) * 30, scale: 0.82 + fill * 0.18 });
       });
     };
-    gsap.ticker.add(wave);
+    let onScreen = false;
+    const io = new IntersectionObserver(([e]) => {
+      onScreen = e.isIntersecting;
+      if (onScreen) loadDetail();
+      if (onScreen) gsap.ticker.add(wave); else gsap.ticker.remove(wave);
+    });
+    io.observe(root.current!);
 
     // Inclinación 3D de la foto con el mouse
     const rx = comps.map((c) => gsap.quickTo(c.parentElement, "rotationX", { duration: 0.9, ease: "power3" }));
     const ry = comps.map((c) => gsap.quickTo(c.parentElement, "rotationY", { duration: 0.9, ease: "power3" }));
     const move = (e: PointerEvent) => {
+      if (!onScreen) return;
       const nx = e.clientX / innerWidth - 0.5, ny = e.clientY / innerHeight - 0.5;
       rx.forEach((f) => f(ny * -14)); ry.forEach((f) => f(nx * 20));
     };
     addEventListener("pointermove", move);
-    return () => { gsap.ticker.remove(wave); removeEventListener("pointermove", move); };
+    return () => { io.disconnect(); gsap.ticker.remove(wave); removeEventListener("pointermove", move); };
   }, { scope: root });
 
   const pick = (i: number) => {
@@ -121,7 +136,7 @@ export function Juices() {
             <button type="button" onClick={() => setOpen(true)} data-cursor="Abrir" aria-label={`Ver ingredientes y especificaciones del ${x.name}`}
               className="relative mx-auto block h-full max-h-[62vh] [perspective:1100px] lg:max-h-[78vh]">
               <span className="block h-full [transform-style:preserve-3d]">
-                <img src={x.comp} alt="" width={900} height={1400} loading={i ? "lazy" : "eager"}
+                <img src={x.comp} alt="" width={900} height={1400} loading="lazy"
                   className="comp h-full w-auto object-contain drop-shadow-[0_50px_50px_rgba(0,0,0,.35)]" />
               </span>
             </button>

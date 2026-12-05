@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 import { useRef } from "react";
-import { gsap, SplitText, useGSAP, prefersReducedMotion } from "@/lib/gsap";
+import { gsap, ScrollTrigger, SplitText, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { BASE, ingImg, type IngredientId } from "@/lib/data";
 import { Magnetic } from "./Magnetic";
 import { Odometer } from "./Odometer";
@@ -42,7 +42,9 @@ export function Hero() {
       y: gsap.quickTo(el, "y", { duration: 1.2, ease: "power3" }),
     }));
     const tilt = { rx: gsap.quickTo(".hero-trio", "rotationX", { duration: 1, ease: "power3" }), ry: gsap.quickTo(".hero-trio", "rotationY", { duration: 1, ease: "power3" }) };
+    let visible = true;
     const move = (e: PointerEvent) => {
+      if (!visible) return;
       const nx = e.clientX / innerWidth - 0.5, ny = e.clientY / innerHeight - 0.5;
       items.forEach((it) => { it.x(nx * -70 * it.d); it.y(ny * -50 * it.d); });
       tilt.ry(nx * 18); tilt.rx(ny * -12);
@@ -54,11 +56,17 @@ export function Hero() {
     st.to(".hero-line-1", { xPercent: -18 }, 0)
       .to(".hero-line-2", { xPercent: 14 }, 0)
       .to(".hero-trio-wrap", { yPercent: 18, scale: 0.86 }, 0);
+    const bob: gsap.core.Tween[] = [];
     gsap.utils.toArray<HTMLElement>(".floater-in").forEach((f, i) => {
       const d = Number((f.parentElement as HTMLElement).dataset.depth);
       st.to(f, { yPercent: -160 * d, xPercent: (i % 2 ? 1 : -1) * 60 * d, rotate: (i % 2 ? 1 : -1) * 120 * d }, 0);
-      gsap.to(f, { y: "+=16", duration: 2.2 + d, repeat: -1, yoyo: true, ease: "sine.inOut" });
+      bob.push(gsap.to(f, { y: "+=16", duration: 2.2 + d, repeat: -1, yoyo: true, ease: "sine.inOut" }));
     });
+    // Fuera de pantalla, el hero deja de animar (flotación y seguimiento del mouse).
+    ScrollTrigger.create({ trigger: root.current, start: "top bottom", end: "bottom top", onToggle: (s) => {
+      visible = s.isActive;
+      bob.forEach((t) => (visible ? t.resume() : t.pause()));
+    } });
     return () => removeEventListener("pointermove", move);
   }, { scope: root });
 

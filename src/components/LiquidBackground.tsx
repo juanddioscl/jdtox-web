@@ -94,7 +94,11 @@ export function LiquidBackground() {
 
     const reduce = prefersReducedMotion();
     let raf = 0, t = 0, last = performance.now();
+    const root = document.documentElement;
     const frame = (now: number) => {
+      raf = requestAnimationFrame(frame);
+      // 30 cuadros bastan para manchas que se mueven lento; con un modal abierto el fondo queda quieto (está tapado).
+      if (now - last < 32 || root.classList.contains("scroll-locked")) return;
       const dt = Math.min((now - last) / 1000, 0.05); last = now;
       if (!reduce) t += dt;
       const tgt = target.map(hex);
@@ -105,7 +109,6 @@ export function LiquidBackground() {
       gl.uniform2f(uMouse, mouse[0], mouse[1]);
       cur.forEach((c, i) => gl.uniform3f(uC[i], c[0], c[1], c[2]));
       gl.drawArrays(gl.TRIANGLES, 0, 3);
-      raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
 

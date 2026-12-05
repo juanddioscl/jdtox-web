@@ -54,16 +54,19 @@ export function Leaves() {
       }
     };
 
+    // El lienzo solo se anima mientras hay hojas; sin hojas no gasta nada.
+    let raf = 0;
+    const start = () => { if (!raf && !document.hidden && leaves.length) raf = requestAnimationFrame(frame); };
+
     let lastY = scrollY, acc = 0, push = 0;
     const onScroll = () => {
       const d = scrollY - lastY; lastY = scrollY;
       acc += Math.abs(d);
       push += d * 0.02; // el scroll empuja a las hojas que ya están cayendo
-      if (acc > 70) { spawn(Math.min(3, Math.floor(acc / 70)), d >= 0); acc = 0; }
+      if (acc > 70) { spawn(Math.min(3, Math.floor(acc / 70)), d >= 0); acc = 0; start(); }
     };
     addEventListener("scroll", onScroll, { passive: true });
 
-    let raf = 0;
     const frame = () => {
       ctx.clearRect(0, 0, innerWidth, innerHeight);
       push *= 0.9;
@@ -82,10 +85,9 @@ export function Leaves() {
         drawLeaf(ctx, l.s, l.c);
         ctx.restore();
       }
-      raf = requestAnimationFrame(frame);
+      raf = leaves.length ? requestAnimationFrame(frame) : 0;
     };
-    raf = requestAnimationFrame(frame);
-    const vis = () => { cancelAnimationFrame(raf); if (!document.hidden) raf = requestAnimationFrame(frame); };
+    const vis = () => { cancelAnimationFrame(raf); raf = 0; start(); };
     document.addEventListener("visibilitychange", vis);
 
     return () => {
